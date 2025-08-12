@@ -1,0 +1,4 @@
+# Dependencies
+
+Google Test: uses [Google test](https://github.com/google/googletest.git), licensed under the BSD 3-Clause "New" or "Revised" License.
+See: [License](https://github.com/google/googletest/blob/main/LICENSE) file for details.
