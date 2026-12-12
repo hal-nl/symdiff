@@ -169,7 +169,7 @@ ASTNodePtr DerivativeRule::Exp(ASTNodePtr node)
  * @param node
  * @return ASTNodePtr
  */
-ASTNodePtr DerivativeRule::Exp2(ASTNodePtr node)
+ASTNodePtr DerivativeRule::Exp2(ASTNodePtr /*node*/)
 {
    auto base = make_const(2.0);
    auto exponent = make_var("X");
@@ -248,7 +248,7 @@ ASTNodePtr DerivativeRule::Log10(ASTNodePtr node)
  * @param node
  * @return ASTNodePtr
  */
-ASTNodePtr DerivativeRule::Log1p(ASTNodePtr node)
+ASTNodePtr DerivativeRule::Log1p(ASTNodePtr /*node*/)
 {
    auto numerator   = make_const(1.0);
    auto denominator = make_add(make_var("X"), make_const(1.0));

@@ -65,3 +65,23 @@ Functions:
 |  ACOSH  | $[1, \infty)$        | $ln(x + \sqrt{x^2 - 1})$ | $1 / \sqrt{x^2-1}$             |
 |  ATANH  | $x \in (-1, +1)$     | $0.5*\ln((1+x)/(1-x))$   | $1 / (1-x^2)$                  |
 |  ACOTH  | $x \notin [-1, +1]$  | $0.5*\ln((x+1)/(x-1))$   | $1 / (1-x^2)$                  |
+
+## Coverage
+
+Daily use:
+
+```bash
+cmake --preset linux-coverage
+cmake --build --preset linux-coverage
+cmake --build --preset linux-coverage --target coverage
+```
+
+Open `build-coverage/coverage-html/index.html` in a browser, or read coverage.txt in the terminal. The XML report (coverage.xml, Cobertura format) can be loaded into VS Code coverage extensions (such as Coverage Gutters) or uploaded in CI pipelines.
+
+Without presets (plain command line):
+
+```BASH
+cmake -S . -B build-coverage -G Ninja -DCMAKE_BUILD_TYPE=Debug -DSYMDIFF_ENABLE_COVERAGE=ON
+cmake --build build-coverage
+cmake --build build-coverage --target coverage
+```

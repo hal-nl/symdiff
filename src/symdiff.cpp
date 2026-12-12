@@ -72,10 +72,27 @@ SymDiff::SymDiff(const std::string& expression)
 }
 
 
+/**
+ * @brief Parse the full expression.
+ *
+ * Parses the expression and verifies that the whole input was consumed.
+ * Trailing tokens indicate malformed input, for example "sin x)" or "x x",
+ * and are rejected.
+ *
+ * @return ASTNodePtr root of the syntax tree
+ */
 ASTNodePtr SymDiff::Parse()
 {
-   return expression();
+   ASTNodePtr node = expression();
+
+   if (_token.type != TokenType::End)
+   {
+      throw std::runtime_error("Unexpected trailing token: " + _token.text);
+   }
+
+   return node;
 }
+
 
 void SymDiff::consume(TokenType expected)
 {
@@ -203,21 +220,33 @@ std::string SymDiff::pre_clean(const std::string &input)
 
          double result = 0.0;
          if (op == "+")
+         {
             result = lhs + rhs;
+         }
          else if (op == "-")
+         {
             result = lhs - rhs;
+         }
          else if (op == "*")
+         {
             result = lhs * rhs;
+         }
          else if (op == "/")
          {
             if (rhs == 0.0)
+            {
                throw std::runtime_error("Division by zero");
+            }
             result = lhs / rhs;
          }
          else if (op == "^")
+         {
             result = std::pow(lhs, rhs);
+         }
          else
+         {
             throw std::runtime_error("Unknown operator");
+         }
 
          std::ostringstream oss;
          oss.precision(17);
@@ -245,7 +274,7 @@ std::string SymDiff::replacePredefinedConstants(std::string& expr)
    for (auto& c: SymDiff::PredefinedConstantsMap)
    {
       std::string replaceBy = helper::to_string(c.second);
-      std::regex word_regex(fmt::v9::format(R"(\b{:s}\b)", c.first));
+      std::regex word_regex(fmt::format(R"(\b{:s}\b)", c.first));
       expression = std::regex_replace(expression, word_regex, replaceBy);
    }
    return expression;

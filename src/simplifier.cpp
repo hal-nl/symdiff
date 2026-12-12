@@ -18,8 +18,14 @@
 
 ASTNodePtr Simplifier::Simplify(const ASTNodePtr &expr) const
 {
-   if (auto c = dynamic_cast<Constant *>(expr.get()))    return expr->clone();
-   if (auto v = dynamic_cast<Variable *>(expr.get()))    return expr->clone();
+   if (dynamic_cast<Constant *>(expr.get()))
+   {
+      return expr->clone();
+   }
+   if (dynamic_cast<Variable *>(expr.get()))
+   {
+      return expr->clone();
+   }
 
    if (auto bin = dynamic_cast<BinaryOp *>(expr.get()))
    {
@@ -27,21 +33,25 @@ ASTNodePtr Simplifier::Simplify(const ASTNodePtr &expr) const
       auto right = Simplify(bin->_right);
 
       // Constant folding
-      if (auto lc = dynamic_cast<Constant *>(left.get());
-          auto rc = dynamic_cast<Constant *>(right.get()))
+      // NOTE: do not use the if-init form here; the condition must check
+      // BOTH pointers. Checking only rc lets a non-constant left operand
+      // enter the folding branch with lc == nullptr.
+      auto lc = dynamic_cast<Constant *>(left.get());
+      auto rc = dynamic_cast<Constant *>(right.get());
+      if ((lc != nullptr) && (rc != nullptr))
       {
          switch (bin->_op)
          {
             case BinaryOpType::Add:
-               return std::move(make_const(lc->value + rc->value));
+               return make_const(lc->value + rc->value);
             case BinaryOpType::Sub:
-               return std::move(make_const(lc->value - rc->value));
+               return make_const(lc->value - rc->value);
             case BinaryOpType::Mul:
-               return std::move(make_const(lc->value * rc->value));
+               return make_const(lc->value * rc->value);
             case BinaryOpType::Div:
-               return std::move(make_const(lc->value / rc->value));
+               return make_const(lc->value / rc->value);
             case BinaryOpType::Pow:
-               return std::move(make_const(std::pow(lc->value, rc->value)));
+               return make_const(std::pow(lc->value, rc->value));
          }
       }
 

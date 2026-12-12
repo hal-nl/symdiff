@@ -37,6 +37,7 @@ class DLL_LOCAL SymDiff
 public:
    explicit    DLL_PUBLIC SymDiff(const std::string& expression);
    ASTNodePtr  DLL_PUBLIC Parse();
+   double      DLL_PUBLIC numerical_derivative(std::function<double(double)> f, double x, double tolerance = 1e-8);
 
 private:
    static std::map <std::string, double>  PredefinedConstantsMap;
@@ -54,5 +55,4 @@ private:
 
    std::string    pre_clean(const std::string &expr);
    std::string    replacePredefinedConstants(std::string& expr);
-   double numerical_derivative(std::function<double(double)> f, double x, double tolerance = 1e-8);
 };
