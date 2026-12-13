@@ -109,19 +109,21 @@ else()
 endif()
 
 add_executable(gtest_symdiff
-   GTESTS/differentiator_test.cpp
+   GTESTS/branch_boost_test.cpp
+   GTESTS/branch_edges_test.cpp
+   GTESTS/chain_rule_test.cpp
    GTESTS/differentiator_primitives_test.cpp
-   GTESTS/coverage_error_paths_test.cpp
-   GTESTS/coverage_nodes_test.cpp
-   GTESTS/coverage_postcleaner_test.cpp
-   GTESTS/coverage_preprocessing_test.cpp
-   GTESTS/coverage_power_rules_test.cpp
-   GTESTS/coverage_simplifier_test.cpp
-   GTESTS/coverage_unary_constant_fold_test.cpp
-   GTESTS/coverage_helper_precedence_test.cpp
-   GTESTS/coverage_postcleaner_full_test.cpp
-   GTESTS/coverage_simplifier_direct_test.cpp
-   GTESTS/coverage_branch_edges_test.cpp
+   GTESTS/differentiator_test.cpp
+   GTESTS/error_paths_test.cpp
+   GTESTS/helper_precedence_test.cpp
+   GTESTS/nodes_test.cpp
+   GTESTS/postcleaner_full_test.cpp
+   GTESTS/postcleaner_test.cpp
+   GTESTS/power_rules_test.cpp
+   GTESTS/preprocessing_test.cpp
+   GTESTS/simplifier_direct_test.cpp
+   GTESTS/simplifier_test.cpp
+   GTESTS/unary_constant_fold_test.cpp
 )
 
 target_link_libraries(gtest_symdiff

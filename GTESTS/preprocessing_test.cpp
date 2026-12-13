@@ -1,5 +1,5 @@
 /*
- * File:   coverage_preprocessing_test.cpp
+ * File:   preprocessing_test.cpp
  *
  * Copyright (c) 2025 Haluk Ates
  * Licensed under the MIT License.

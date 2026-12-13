@@ -1,5 +1,5 @@
 /*
- * File:   coverage_error_parse_test.cpp
+ * File:   error_parse_test.cpp
  *
  * Copyright (c) 2025 Haluk Ates
  * Licensed under the MIT License.

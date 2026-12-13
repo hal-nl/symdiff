@@ -1,5 +1,5 @@
 /*
- * File:   coverage_power_rules_test.cpp
+ * File:   power_rules_test.cpp
  *
  * Copyright (c) 2025 Haluk Ates
  * Licensed under the MIT License.

@@ -66,7 +66,7 @@ ASTNodePtr BinaryOp::clone() const
  * A negated constant base, written (-2)^x, arrives as FN_NEG(Constant(2));
  * the effective base value is the negated constant and must be rejected.
  *
- * @return ASTNodePtr derivative tree
+ * @return ASTNodePtr tree
  */
 ASTNodePtr BinaryOp::Derivative() const
 {
@@ -170,7 +170,7 @@ ASTNodePtr BinaryOp::Derivative() const
       }
    }
 
-   throw std::runtime_error("Unknown binary operator");
+   throw std::runtime_error("Unknown binary operator");  // LCOV_EXCL_LINE
 }
 
 
@@ -223,6 +223,7 @@ ASTNodePtr BinaryOp::Simplify() const
          if (rc && rc->value == 1) return lhs;
          break;
       case BinaryOpType::Div:
+         if (lc && lc->value == 0) return std::make_unique<Constant>(0);
          if (rc && rc->value == 1) return lhs;
          break;
       case BinaryOpType::Pow:

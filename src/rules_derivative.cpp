@@ -164,20 +164,23 @@ ASTNodePtr DerivativeRule::Exp(ASTNodePtr node)
 }
 
 /**
- * @brief exp2(u)' = exp2(u) * u * log(2)'
+ * @brief exp2(u)' = 2^u * ln(2) * u'
+ *
+ * Builds the power on the argument (not on a hardcoded X).
  *
  * @param node
  * @return ASTNodePtr
  */
-ASTNodePtr DerivativeRule::Exp2(ASTNodePtr /*node*/)
+ASTNodePtr DerivativeRule::Exp2(ASTNodePtr node)
 {
-   auto base = make_const(2.0);
-   auto exponent = make_var("X");
-   auto pow_expr = make_pow(std::move(base), std::move(exponent));
+   auto base     = make_const(2.0);
+   auto pow_expr = make_pow(std::move(base), node->clone());
+   auto ln2      = make_const(std::log(2.0));
 
-   // Derivative: 2^x * ln(2)
-   auto ln2 = make_const(std::log(2.0));
-   return make_mul(std::move(pow_expr), std::move(ln2));
+   // 2^u * ln(2)
+   auto outer = make_mul(std::move(pow_expr), std::move(ln2));
+   // ... * u'
+   return make_mul(std::move(outer), node->Derivative());
 }
 
 /**
@@ -243,18 +246,20 @@ ASTNodePtr DerivativeRule::Log10(ASTNodePtr node)
 }
 
 /**
- * @brief log1p(u)' = (1 / (1 + u)) * u'
+ * @brief log1p(u)' = 1 / (1 + u) * u'
+ *
+ * Builds the denominator on the argument (not on a hardcoded X).
  *
  * @param node
  * @return ASTNodePtr
  */
-ASTNodePtr DerivativeRule::Log1p(ASTNodePtr /*node*/)
+ASTNodePtr DerivativeRule::Log1p(ASTNodePtr node)
 {
-   auto numerator   = make_const(1.0);
-   auto denominator = make_add(make_var("X"), make_const(1.0));
-   return make_div(std::move(numerator), std::move(denominator));
-}
+   auto denominator = make_add(node->clone(), make_const(1.0));
+   auto quotient    = make_div(make_const(1.0), std::move(denominator));
 
+   return make_mul(std::move(quotient), node->Derivative());
+}
 
 /**
  * @brief sin(u)' = cos(u) * u'
@@ -282,57 +287,65 @@ ASTNodePtr DerivativeRule::Cos(ASTNodePtr node)
 }
 
 /**
- * @brief tan(u)' = 1 / cos(u)^2
+ * @brief tan(u)' = 1 / cos(u)^2 * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Tan(ASTNodePtr node)
 {
-   auto cos_expr = make_unary(FuncType::FN_COS, node->clone());
+   auto cos_expr    = make_unary(FuncType::FN_COS, node->clone());
    auto cos_squared = make_pow(std::move(cos_expr), make_const(2.0));
-   return make_div(make_const(1.0), std::move(cos_squared));
+   auto quotient    = make_div(make_const(1.0), std::move(cos_squared));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief sec(u)' = sin(u)/cos^2(u) => sec(x)*tan(x)
+ * @brief sec(u)' = sec(u) * tan(u) * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Sec(ASTNodePtr node)
 {
-   auto sec = make_unary(FuncType::FN_SEC, node->clone());
-   auto tan = make_unary(FuncType::FN_TAN, node->clone());
-   return make_mul(std::move(sec), std::move(tan));
+   auto sec    = make_unary(FuncType::FN_SEC, node->clone());
+   auto tan    = make_unary(FuncType::FN_TAN, node->clone());
+   auto secTan = make_mul(std::move(sec), std::move(tan));
+
+   return make_mul(std::move(secTan), node->Derivative());
 }
 
 /**
- * @brief cosec(u)' = -cos(u)/sin^2(u) => -cosec(x) * cot(x)
+ * @brief cosec(u)' = -1 * cosec(u) * cot(u) * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Cosec(ASTNodePtr node)
 {
-   auto c = make_const(-1.0);
-   auto cosec = make_unary(FuncType::FN_COSEC, node->clone());
-   auto cot = make_unary(FuncType::FN_COT, node->clone());
-   auto cosec_cot = make_mul(std::move(cosec), std::move(cot));
-   return make_mul(std::move(c), std::move(cosec_cot));
+   auto c        = make_const(-1.0);
+   auto cosec    = make_unary(FuncType::FN_COSEC, node->clone());
+   auto cot      = make_unary(FuncType::FN_COT, node->clone());
+   auto cosecCot = make_mul(std::move(cosec), std::move(cot));
+   auto outer    = make_mul(std::move(c), std::move(cosecCot));
+
+   return make_mul(std::move(outer), node->Derivative());
 }
 
 /**
- * @brief cot(u)' = -1 / sin(u)^2
+ * @brief cot(u)' = -1 / sin(u)^2 * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Cot(ASTNodePtr node)
 {
-   auto sin_expr = make_unary(FuncType::FN_SIN, node->clone());
+   auto sin_expr    = make_unary(FuncType::FN_SIN, node->clone());
    auto sin_squared = make_pow(std::move(sin_expr), make_const(2.0));
-   return make_div(make_const(-1.0), std::move(sin_squared));
+   auto quotient    = make_div(make_const(-1.0), std::move(sin_squared));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
@@ -360,29 +373,33 @@ ASTNodePtr DerivativeRule::Cosh(ASTNodePtr node)
 }
 
 /**
- * @brief tanh(u)' = 1 / cosh(u)^2
+ * @brief tanh(u)' = 1 / cosh(u)^2 * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Tanh(ASTNodePtr node)
 {
-   auto cosh_expr = make_unary(FuncType::FN_COSH, node->clone());
+   auto cosh_expr    = make_unary(FuncType::FN_COSH, node->clone());
    auto cosh_squared = make_pow(std::move(cosh_expr), make_const(2.0));
-   return make_div(make_const(1.0), std::move(cosh_squared));
+   auto quotient     = make_div(make_const(1.0), std::move(cosh_squared));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief coth(u)' = -1 / sinh(u)^2
+ * @brief coth(u)' = -1 / sinh(u)^2 * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Coth(ASTNodePtr node)
 {
-   auto sinh_expr = make_unary(FuncType::FN_SINH, node->clone());
+   auto sinh_expr    = make_unary(FuncType::FN_SINH, node->clone());
    auto sinh_squared = make_pow(std::move(sinh_expr), make_const(2.0));
-   return make_div(make_const(-1.0), std::move(sinh_squared));
+   auto quotient     = make_div(make_const(-1.0), std::move(sinh_squared));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 
@@ -401,96 +418,109 @@ ASTNodePtr DerivativeRule::Asin(ASTNodePtr node)
 }
 
 /**
- * @brief acos(u)' = - u' / sqrt(1 - u^2)
+ * @brief acos(u)' = -1 / sqrt(1 - u^2) * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Acos(ASTNodePtr node)
 {
-   auto x_squared = make_pow(node->clone(), make_const(2));
-   auto one_minus_x2 = make_sub(make_const(1), std::move(x_squared));
-   auto sqrt_expr = make_unary(FuncType::FN_SQRT, std::move(one_minus_x2));
-   return make_div(make_const(-1.0), std::move(sqrt_expr));
+   auto x_squared   = make_pow(node->clone(), make_const(2.0));
+   auto one_minus   = make_sub(make_const(1.0), std::move(x_squared));
+   auto sqrt_expr   = make_unary(FuncType::FN_SQRT, std::move(one_minus));
+   auto quotient    = make_div(make_const(-1.0), std::move(sqrt_expr));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief atan(u)' = 1 / (1 + u^2)
+ * @brief atan(u)' = 1 / (1 + u^2) * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Atan(ASTNodePtr node)
 {
-   auto x_squared = make_pow(node->clone(), make_const(2));
-   auto denom = make_add(make_const(1), std::move(x_squared));
-   return make_div(make_const(1.0), std::move(denom));
+   auto x_squared = make_pow(node->clone(), make_const(2.0));
+   auto denom     = make_add(make_const(1.0), std::move(x_squared));
+   auto quotient  = make_div(make_const(1.0), std::move(denom));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief acot(u)' = -1 / (1 + u^2)
+ * @brief acot(u)' = -1 / (1 + u^2) * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Acot(ASTNodePtr node)
 {
-   auto x_squared = make_pow(node->clone(), make_const(2));
-   auto denom = make_add(make_const(1), std::move(x_squared));
-   return make_div(make_const(-1.0), std::move(denom));
+   auto x_squared = make_pow(node->clone(), make_const(2.0));
+   auto denom     = make_add(make_const(1.0), std::move(x_squared));
+   auto quotient  = make_div(make_const(-1.0), std::move(denom));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
-
 /**
- * @brief asinh(u)' =  u' / sqrt(u^2 + 1)
+ * @brief asinh(u)' = 1 / sqrt(u^2 + 1) * u'
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Asinh(ASTNodePtr node)
 {
-   auto x2 = make_pow(node->clone(), make_const(2.0));
-   auto inner = make_add(std::move(x2), make_const(1.0));
-   auto root = make_sqrt(std::move(inner));
-   return make_div(make_const(1.0), std::move(root));
+   auto x2     = make_pow(node->clone(), make_const(2.0));
+   auto inner  = make_add(std::move(x2), make_const(1.0));
+   auto root   = make_sqrt(std::move(inner));
+   auto quotient = make_div(make_const(1.0), std::move(root));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief acosh(u)' = u' / sqrt(u^2 - 1), x >= 1
+ * @brief acosh(u)' = 1 / sqrt(u^2 - 1) * u', u >= 1
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Acosh(ASTNodePtr node)
 {
-   auto x2 = make_pow(node->clone(), make_const(2.0));
-   auto inner = make_sub(std::move(x2), make_const(1.0));
-   auto root = make_sqrt(std::move(inner));
-   return make_div(make_const(1.0), std::move(root));
+   auto x2     = make_pow(node->clone(), make_const(2.0));
+   auto inner  = make_sub(std::move(x2), make_const(1.0));
+   auto root   = make_sqrt(std::move(inner));
+   auto quotient = make_div(make_const(1.0), std::move(root));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief atanh(u)' = u' / (1 - u^2), |x| < 1
+ * @brief atanh(u)' = 1 / (1 - u^2) * u', |u| < 1
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Atanh(ASTNodePtr node)
 {
-   auto x2 = make_pow(node->clone(), make_const(2.0));
-   auto denom = make_sub(make_const(1.0), std::move(x2));
-   return make_div(make_const(1.0), std::move(denom));
+   auto x2     = make_pow(node->clone(), make_const(2.0));
+   auto denom  = make_sub(make_const(1.0), std::move(x2));
+   auto quotient = make_div(make_const(1.0), std::move(denom));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }
 
 /**
- * @brief acoth(u)' = u' / (1 - u^2), |x| > 1
+ * @brief acoth(u)' = 1 / (1 - u^2) * u', |u| > 1
  *
  * @param node
  * @return ASTNodePtr
  */
 ASTNodePtr DerivativeRule::Acoth(ASTNodePtr node)
 {
-   auto x2 = make_pow(node->clone(), make_const(2.0));
-   auto denom = make_sub(make_const(1.0), std::move(x2));
-   return make_div(make_const(1.0), std::move(denom));
+   auto x2     = make_pow(node->clone(), make_const(2.0));
+   auto denom  = make_sub(make_const(1.0), std::move(x2));
+   auto quotient = make_div(make_const(1.0), std::move(denom));
+
+   return make_mul(std::move(quotient), node->Derivative());
 }

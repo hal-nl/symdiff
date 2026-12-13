@@ -66,6 +66,11 @@ function(symdiff_add_coverage_target)
               --filter ${CMAKE_SOURCE_DIR}/src
               --filter ${CMAKE_SOURCE_DIR}/include
               --txt-metric branch
+              # Remove phantom arms that no input can reach:
+              #  - exception-handling branches (allocation failure, throw paths)
+              #  - unreachable branches outside any responsible line
+              --exclude-throw-branches
+              --exclude-unreachable-branches
               --print-summary
               --txt ${CMAKE_BINARY_DIR}/coverage.txt
               --xml ${CMAKE_BINARY_DIR}/coverage.xml

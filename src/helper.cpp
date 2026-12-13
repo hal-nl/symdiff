@@ -58,7 +58,7 @@ int helper::get_precedence(BinaryOpType op)
       case BinaryOpType::Pow:
          return 3;
    }
-   return 0;
+   return 0; // LCOV_EXCL_LINE (defensive: unreachable with valid
 }
 
 

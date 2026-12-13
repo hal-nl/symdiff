@@ -1,5 +1,5 @@
 /*
- * File:   coverage_helper_precedence_test.cpp
+ * File:   helper_precedence_test.cpp
  *
  * Copyright (c) 2025 Haluk Ates
  * Licensed under the MIT License.
@@ -15,7 +15,7 @@ TEST(HelperPrecedenceSuite, PrecedenceOfNodeOverload)
 {
    // Binary nodes: 1 (Add/Sub), 2 (Mul/Div), 3 (Pow)
    SymDiff d1("x + y");      EXPECT_EQ(helper::get_precedence(*d1.Parse()), 1);
-   SymDiff d2("x - y");      EXPECT_EQ(helper::get_precedence(*d2.Parse()), 2 - 1);
+   SymDiff d2("x - y");      EXPECT_EQ(helper::get_precedence(*d2.Parse()), 1);
    SymDiff d3("x * y");      EXPECT_EQ(helper::get_precedence(*d3.Parse()), 2);
    SymDiff d4("x / y");      EXPECT_EQ(helper::get_precedence(*d4.Parse()), 2);
    SymDiff d5("x ^ y");      EXPECT_EQ(helper::get_precedence(*d5.Parse()), 3);
@@ -35,5 +35,4 @@ TEST(HelperPrecedenceSuite, PrecedenceOfOperatorOverload)
    EXPECT_EQ(helper::get_precedence(BinaryOpType::Mul), 2);
    EXPECT_EQ(helper::get_precedence(BinaryOpType::Div), 2);
    EXPECT_EQ(helper::get_precedence(BinaryOpType::Pow), 3);
-   EXPECT_EQ(helper::get_precedence(BinaryOpType::Pow), 3); // dup intentional? remove one
 }

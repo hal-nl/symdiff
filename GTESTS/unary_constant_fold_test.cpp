@@ -1,5 +1,5 @@
 /*
- * File:   coverage_unary_constant_fold_test.cpp
+ * File:   unary_constant_fold_test.cpp
  *
  * Copyright (c) 2025 Haluk Ates
  * Licensed under the MIT License.

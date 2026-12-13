@@ -1,5 +1,5 @@
 /*
- * File:   coverage_postcleaner_full_test.cpp
+ * File:   postcleaner_full_test.cpp
  *
  * Copyright (c) 2025 Haluk Ates
  * Licensed under the MIT License.
@@ -125,9 +125,8 @@ TEST(PostCleanerFullSuite, SignedExponentFolds)
 /** @brief Signed factors match the [-+]? class in the mul regex. */
 TEST(PostCleanerFullSuite, SignedFactorsFold)
 {
-   // (-1)*(-2) = 2, expressed in text form the regex can see.
+   // (-1)*(-2) = 2: folds before the -1* rule can misfire.
    std::string result = clean("-1*-2");
-   result = clean(result.c_str());
    EXPECT_NEAR(std::stod(result), 2.0, 1e-9);
 }
 
