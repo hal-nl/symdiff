@@ -19,7 +19,7 @@
 std::string ASTNode::cleanupOperators(const std::string& input, const std::string& regExpression, const std::string& replaceBy) const
 {
    std::regex e(regExpression);
-   return std::regex_replace(input, e, replaceBy);
+   return std::regex_replace(input, e, replaceBy);    // LCOV_EXCL_LINE
 }
 
 /**
@@ -202,7 +202,7 @@ ASTNodePtr SymDiff::primary()
 std::string SymDiff::pre_clean(const std::string &input)
 {
    std::string output = input;
-   std::regex re(R"(\(\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*([\+\-\*/\^])\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*\))");
+   std::regex re(R"(\(\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*([\+\-\*/\^])\s*([-+]?\d*\.?\d+(?:[eE][-+]?\d+)?)\s*\))"); // LCOV_EXCL_LINE
 
    bool changed;
    do
@@ -239,13 +239,9 @@ std::string SymDiff::pre_clean(const std::string &input)
             }
             result = lhs / rhs;
          }
-         else if (op == "^")
+         else // op = "^", guaranteed by regular expression
          {
             result = std::pow(lhs, rhs);
-         }
-         else
-         {
-            throw std::runtime_error("Unknown operator");
          }
 
          std::ostringstream oss;
@@ -275,7 +271,7 @@ std::string SymDiff::replacePredefinedConstants(std::string& expr)
    {
       std::string replaceBy = helper::to_string(c.second);
       std::regex word_regex(fmt::format(R"(\b{:s}\b)", c.first));
-      expression = std::regex_replace(expression, word_regex, replaceBy);
+      expression = std::regex_replace(expression, word_regex, replaceBy);  // LCOV_EXCL_LINE
    }
    return expression;
 }

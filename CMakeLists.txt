@@ -121,6 +121,7 @@ add_executable(gtest_symdiff
    GTESTS/coverage_helper_precedence_test.cpp
    GTESTS/coverage_postcleaner_full_test.cpp
    GTESTS/coverage_simplifier_direct_test.cpp
+   GTESTS/coverage_branch_edges_test.cpp
 )
 
 target_link_libraries(gtest_symdiff

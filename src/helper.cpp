@@ -57,10 +57,10 @@ int helper::get_precedence(BinaryOpType op)
          return 2;
       case BinaryOpType::Pow:
          return 3;
-      default:
-         return 0;
    }
+   return 0;
 }
+
 
 ASTNodePtr make_binary(BinaryOpType type, ASTNodePtr lhs, ASTNodePtr rhs)
 {
